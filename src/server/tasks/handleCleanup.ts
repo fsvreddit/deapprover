@@ -7,7 +7,7 @@ export type CleanupJobData = {
     jobGuid?: string;
 };
 
-export const handleCleanupJob = async (c: Context): Promise<Response> => {
+export const handleCleanupJob = async (c: Context) => {
     const request = await c.req.json<TaskRequest<CleanupJobData>>();
 
     await processCleanupJob(request);
