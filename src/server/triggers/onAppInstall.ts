@@ -5,7 +5,7 @@ import { addCronJobs, SchedulerJob } from "../core";
 import { addSeconds } from "date-fns";
 import { RecordInitialApprovedUsersJobData } from "../tasks";
 
-export const onAppInstall = async (c: Context): Promise<Response> => {
+export const onAppInstall = async (c: Context) => {
     console.log("App Install: Triggered");
 
     await scheduler.runJob<RecordInitialApprovedUsersJobData>({

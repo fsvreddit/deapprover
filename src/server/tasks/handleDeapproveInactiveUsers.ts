@@ -7,7 +7,7 @@ export type DeapproveInactiveUsersJobData = {
     jobGuid?: string;
 };
 
-export const handleDeapproveInactiveUsersJob = async (c: Context): Promise<Response> => {
+export const handleDeapproveInactiveUsersJob = async (c: Context) => {
     const request = await c.req.json<TaskRequest<DeapproveInactiveUsersJobData>>();
 
     await deapproveInactiveUsers(request);

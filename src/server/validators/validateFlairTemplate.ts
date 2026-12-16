@@ -1,7 +1,7 @@
 import { SettingsValidationRequest, SettingsValidationResponse } from "@devvit/web/shared";
 import type { Context } from "hono";
 
-export const handleValidateFlairTemplateId = async (c: Context): Promise<Response> => {
+export const handleValidateFlairTemplateId = async (c: Context) => {
     const validationRequest = await c.req.json<SettingsValidationRequest<string>>();
 
     const value = validationRequest.value;

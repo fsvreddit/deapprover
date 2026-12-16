@@ -3,7 +3,7 @@ import { OnPostCreateRequest, TriggerResponse } from "@devvit/web/shared";
 import { fixPostTriggerEvent } from "@fsvreddit/fsv-devvit-web-helpers";
 import { recordUserActivity } from "../core";
 
-export const onPostCreate = async (c: Context): Promise<Response> => {
+export const onPostCreate = async (c: Context) => {
     const request = await fixPostTriggerEvent(await c.req.json<OnPostCreateRequest>());
 
     if (request.author?.name) {

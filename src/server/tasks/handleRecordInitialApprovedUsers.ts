@@ -6,7 +6,7 @@ export type RecordInitialApprovedUsersJobData = {
     jobGuid?: string;
 };
 
-export const handleRecordInitialApprovedUsersJob = async (c: Context): Promise<Response> => {
+export const handleRecordInitialApprovedUsersJob = async (c: Context) => {
     const request = await c.req.json<TaskRequest<RecordInitialApprovedUsersJobData>>();
 
     await recordInitialApprovedUsers(request);

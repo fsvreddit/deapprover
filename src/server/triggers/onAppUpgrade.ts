@@ -3,7 +3,7 @@ import { context } from "@devvit/web/server";
 import { TriggerResponse } from "@devvit/web/shared";
 import { addCronJobs } from "../core";
 
-export const onAppUpgrade = async (c: Context): Promise<Response> => {
+export const onAppUpgrade = async (c: Context) => {
     console.log("App Upgrade: Triggered");
 
     await addCronJobs();
