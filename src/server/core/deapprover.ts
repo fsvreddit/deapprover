@@ -1,6 +1,6 @@
 import { context, reddit, redis, scheduler, TaskRequest } from "@devvit/web/server";
 import { OnModActionRequest } from "@devvit/web/shared";
-import { getExtendedDevvit, hasEventBeenHandled } from "@fsvreddit/fsv-devvit-web-helpers";
+import { getExtendedDevvit, hasEventBeenHandled, isContributor, isModerator } from "@fsvreddit/fsv-devvit-web-helpers";
 import { AppSetting, AppSettings, bulkAddUsersToCleanup, getAppSettings, removeUserFromCleanup, SchedulerJob, setCleanupForUser } from ".";
 import { addHours, addMinutes, addSeconds, subMonths } from "date-fns";
 import { DeapproveInactiveUsersJobData, RecordInitialApprovedUsersJobData } from "../tasks";
@@ -103,13 +103,14 @@ export async function deapproveInactiveUsers (event: TaskRequest<DeapproveInacti
 }
 
 async function deapproveUser (username: string, appSettings: AppSettings) {
-    const approvedUsers = await reddit.getApprovedUsers({
-        subredditName: context.subredditName,
-        username,
-    }).all();
-
-    if (approvedUsers.length === 0) {
+    if (!await isContributor(context.subredditName, username)) {
         console.log(`Deapprove Job: User ${username} is not currently approved, skipping deapproval`);
+        await redis.zRem(LAST_USER_ACTION_DATE, [username]);
+        return;
+    }
+
+    if (await isModerator(context.subredditName, username)) {
+        console.log(`Deapprove Job: User ${username} is a moderator, skipping deapproval`);
         await redis.zRem(LAST_USER_ACTION_DATE, [username]);
         return;
     }
@@ -119,6 +120,8 @@ async function deapproveUser (username: string, appSettings: AppSettings) {
         name: username,
         subreddit: context.subredditName,
     }, context.metadata);
+
+    await redis.zRem(LAST_USER_ACTION_DATE, [username]);
 
     console.log(`Deapprove Job: Deapproved user ${username} in subreddit ${context.subredditName}`);
 
@@ -155,8 +158,6 @@ async function deapproveUser (username: string, appSettings: AppSettings) {
             console.log(`Deapprove Job: Archived modmail conversation with user ${username} regarding deapproval in subreddit ${context.subredditName}`);
         }
     }
-
-    await redis.zRem(LAST_USER_ACTION_DATE, [username]);
 }
 
 export async function handleModAction (event: OnModActionRequest) {
