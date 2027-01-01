@@ -1,6 +1,6 @@
 import { context, reddit, redis, scheduler, TaskRequest } from "@devvit/web/server";
 import { OnModActionRequest } from "@devvit/web/shared";
-import { getExtendedDevvit, hasEventBeenHandled, isContributor, isModerator } from "@fsvreddit/fsv-devvit-web-helpers";
+import { hasEventBeenHandled, isContributor, isModerator } from "@fsvreddit/fsv-devvit-web-helpers";
 import { AppSetting, AppSettings, bulkAddUsersToCleanup, getAppSettings, removeUserFromCleanup, SchedulerJob, setCleanupForUser } from ".";
 import { addHours, addMinutes, addSeconds, subMonths } from "date-fns";
 import { DeapproveInactiveUsersJobData, RecordInitialApprovedUsersJobData } from "../tasks";
@@ -115,11 +115,8 @@ async function deapproveUser (username: string, appSettings: AppSettings) {
         return;
     }
 
-    await getExtendedDevvit().redditAPIPlugins.Users.Unfriend({
-        type: "contributor",
-        name: username,
-        subreddit: context.subredditName,
-    }, context.metadata);
+    const currentSubreddit = await reddit.getCurrentSubreddit();
+    await currentSubreddit.removeUser(username);
 
     await redis.zRem(LAST_USER_ACTION_DATE, [username]);
 

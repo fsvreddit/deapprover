@@ -1,19 +1,14 @@
 import { context, reddit } from "@devvit/web/server";
-import { getUserExtended } from "@fsvreddit/fsv-devvit-web-helpers";
+import { getUserOrUndefined } from "@fsvreddit/fsv-devvit-web-helpers";
 
 export enum UserActiveStatus {
     Active = "active",
     Deleted = "deleted",
-    Suspended = "suspended",
-    Shadowbanned = "shadowbanned",
+    SuspendedOrShadowbanned = "suspendedOrShadowbanned",
 }
 
 export async function getUserActiveStatus (username: string): Promise<UserActiveStatus> {
-    const user = await getUserExtended(username);
-    if (user?.isSuspended) {
-        return UserActiveStatus.Suspended;
-    }
-
+    const user = await getUserOrUndefined(username);
     if (user) {
         return UserActiveStatus.Active;
     }
@@ -31,7 +26,7 @@ export async function getUserActiveStatus (username: string): Promise<UserActive
             user: username,
         }).all();
         // User is either suspended or shadowbanned.
-        return UserActiveStatus.Shadowbanned;
+        return UserActiveStatus.SuspendedOrShadowbanned;
     } catch {
         // User is deleted.
         return UserActiveStatus.Deleted;

@@ -22,6 +22,10 @@ This app is open source. [You can find the source code on GitHub](https://github
 
 ## Change History
 
+### v1.2.1
+
+* Minor internal changes - no longer uses undocumented features internally
+
 ### v1.2.0
 
 * No longer removes moderators from the Approved Users list
